@@ -15,6 +15,10 @@ describe("hash route", () => {
       expect(parseHash("#/chat")).toEqual({ page: "chat" });
     });
 
+    it("parses the login route", () => {
+      expect(parseHash("#/login")).toEqual({ page: "login" });
+    });
+
     it("parses book route", () => {
       expect(parseHash("#/book/my-novel")).toEqual({ page: "book", bookId: "my-novel" });
     });
@@ -79,6 +83,10 @@ describe("hash route", () => {
 
     it("chat -> #/chat", () => {
       expect(routeToHash({ page: "chat" })).toBe("#/chat");
+    });
+
+    it("login -> #/login", () => {
+      expect(routeToHash({ page: "login" })).toBe("#/login");
     });
 
     it("book -> #/book/{id}", () => {

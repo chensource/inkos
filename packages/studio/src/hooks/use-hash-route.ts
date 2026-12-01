@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 
 export type HashRoute =
   | { page: "dashboard" }
+  | { page: "login" }
   | { page: "chat" }
   | { page: "book"; bookId: string }
   | { page: "book-settings"; bookId: string }
@@ -31,6 +32,7 @@ function parseHash(hash: string): HashRoute {
   const path = hash.replace(/^#\/?/, "");
 
   if (!path || path === "/") return { page: "dashboard" };
+  if (path === "login") return { page: "login" };
   if (path === "chat") return { page: "chat" };
   if (path === "config" || path === "services") return { page: "services" };
   if (path === "settings") return { page: "project-settings" };
@@ -79,6 +81,7 @@ function parseHash(hash: string): HashRoute {
 function routeToHash(route: HashRoute): string {
   switch (route.page) {
     case "dashboard": return "#/";
+    case "login": return "#/login";
     case "chat": return "#/chat";
     case "book": return `#/book/${encodeURIComponent(route.bookId)}`;
     case "book-settings": return `#/book/${encodeURIComponent(route.bookId)}/settings`;
@@ -101,7 +104,7 @@ function routeToHash(route: HashRoute): string {
 
 export { parseHash, routeToHash }; // for testing
 
-const HASH_PAGES = new Set(["dashboard", "chat", "book", "book-settings", "book-create", "work", "work-chat", "services", "project-settings", "service-detail", "translation", "import", "play", "film", "flow", "film-author", "film-studio"]);
+const HASH_PAGES = new Set(["dashboard", "login", "chat", "book", "book-settings", "book-create", "work", "work-chat", "services", "project-settings", "service-detail", "translation", "import", "play", "film", "flow", "film-author", "film-studio"]);
 
 export function useHashRoute() {
   const [route, setRouteState] = useState<HashRoute>(() => parseHash(window.location.hash));

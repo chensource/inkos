@@ -24,6 +24,8 @@ import { StoryGraphTree } from "./pages/StoryGraphTree";
 const FlowView = lazy(() => import("./pages/FlowView"));
 const FilmWizard = lazy(() => import("./pages/FilmWizard"));
 import { LanguageSelector } from "./pages/LanguageSelector";
+import { Login } from "./pages/Login";
+import { isStudioAuthenticated, signOutStudio } from "./lib/studio-auth";
 import { BookSidebar, BookSidebarToggle } from "./components/chat/BookSidebar";
 import { useSSE } from "./hooks/use-sse";
 import { useSessionEvents } from "./hooks/use-session-events";
@@ -53,7 +55,9 @@ export function deriveStartupGate(input: {
   return input.projectError ? "error" : "loading";
 }
 
-export function App() {
+// 已登录后的工作台本体。拆成独立组件，未登录时根本不挂载它，
+// SSE 连接和 /api 请求就不会在登录前发生（门禁挡在请求之前，而不是只挡渲染）。
+function StudioShell({ onSignOut }: { readonly onSignOut: () => void }) {
   const { route, setRoute } = useHashRoute();
   const sse = useSSE();
   const { theme, setTheme } = useTheme();
@@ -88,6 +92,11 @@ export function App() {
   }, [project]);
 
   useSessionEvents(sse, route, setRoute);
+
+  // 已登录时仍允许直达 #/login（换 token / 检查门禁），登录后回首页。
+  if (route.page === "login") {
+    return <Login onAuthenticated={() => setRoute({ page: "dashboard" })} />;
+  }
 
   const nav = {
     toDashboard: () => setRoute({ page: "dashboard" }),
@@ -177,7 +186,7 @@ export function App() {
   return (
     <div className="h-screen bg-background text-foreground flex overflow-hidden font-sans">
       {/* Left Sidebar */}
-      <Sidebar nav={nav} activePage={activePage} sse={sse} t={t} />
+      <Sidebar nav={nav} activePage={activePage} sse={sse} t={t} onSignOut={onSignOut} />
 
       {/* Center Content */}
       <div className="flex-1 flex flex-col min-w-0 bg-background/30 backdrop-blur-sm">
@@ -392,5 +401,27 @@ export function App() {
         </main>
       </div>
     </div>
+  );
+}
+
+// 最外层门禁：未登录只渲染登录页。StudioShell 不挂载，SSE 与 /api 请求都还没发生。
+export function App() {
+  const [authenticated, setAuthenticated] = useState(() => isStudioAuthenticated());
+
+  if (!authenticated) {
+    return <Login onAuthenticated={() => setAuthenticated(true)} />;
+  }
+
+  return (
+    <StudioShell
+      onSignOut={() => {
+        signOutStudio();
+        // 退出后回到首页，避免下次登录直接落在上次的详情页。
+        if (window.location.hash && window.location.hash !== "#/") {
+          window.location.hash = "#/";
+        }
+        setAuthenticated(false);
+      }}
+    />
   );
 }

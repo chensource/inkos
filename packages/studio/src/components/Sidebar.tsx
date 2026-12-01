@@ -48,6 +48,7 @@ import {
   Rows3,
   Film,
   Languages,
+  LogOut,
 } from "lucide-react";
 import { InkosLogo } from "./InkosLogo";
 
@@ -89,11 +90,12 @@ interface Nav {
   toFilmStudio: (id: string) => void;
 }
 
-export function Sidebar({ nav, activePage, sse, t }: {
+export function Sidebar({ nav, activePage, sse, t, onSignOut }: {
   nav: Nav;
   activePage: string;
   sse: { messages: ReadonlyArray<SSEMessage> };
   t: TFunction;
+  onSignOut?: () => void;
 }) {
   const { data, refetch: refetchBooks, mutate: mutateBooks } = useApi<{ books: ReadonlyArray<BookSummary> }>("/books");
   const { data: filmsData, refetch: refetchFilms } = useApi<{ films: ReadonlyArray<{ projectId: string; title: string }> }>("/interactive-films");
@@ -644,6 +646,20 @@ export function Sidebar({ nav, activePage, sse, t }: {
               {t("nav.agentOnline")}
             </span>
           </div>
+        </div>
+      )}
+
+      {/* 前端门禁的退出入口：清掉本地 token 后回到登录页 */}
+      {onSignOut && (
+        <div className="border-t border-border/60 p-2">
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-[13px] text-muted-foreground transition-colors hover:bg-secondary/50 hover:text-foreground"
+          >
+            <LogOut size={14} />
+            <span>{tr("退出登录", "Sign out")}</span>
+          </button>
         </div>
       )}
 
